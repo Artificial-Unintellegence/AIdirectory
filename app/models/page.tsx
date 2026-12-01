@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase"
 import { ModelsExplorer, type Model } from "@/components/models-explorer"
-import { SearchBar } from "@/components/search-bar"
 import { LayoutGrid } from "lucide-react"
 
 // Cached and revalidated every two minutes: instant navigation, fresh data.
@@ -36,9 +35,6 @@ export default async function ModelsPage() {
             Open-source models and free API models you can download or use — all
             linking to their official source.
           </p>
-        </div>
-        <div className="w-full sm:max-w-sm">
-          <SearchBar placeholder="Search models…" />
         </div>
       </div>
 

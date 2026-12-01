@@ -96,7 +96,10 @@ export default async function Home() {
           </p>
 
           <div className="animate-fade-in-up mt-8 w-full max-w-2xl">
-            <SearchBar placeholder="Search models, providers, or tokens…" />
+            <SearchBar
+              action="/models"
+              placeholder="Search models, providers, or tokens…"
+            />
           </div>
 
           {/* Stats */}

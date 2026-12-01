@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase"
 import { TokensExplorer, type Token } from "@/components/tokens-explorer"
-import { SearchBar } from "@/components/search-bar"
 import { Coins } from "lucide-react"
 
 // Cached and revalidated every two minutes: instant navigation, fresh data.
@@ -40,9 +39,6 @@ export default async function TokensPage() {
             Free API tokens, GPU compute credits, and hosted models — every offer
             links to the official source.
           </p>
-        </div>
-        <div className="w-full sm:max-w-sm">
-          <SearchBar placeholder="Search providers…" />
         </div>
       </div>
 
