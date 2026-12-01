@@ -4,12 +4,9 @@ on:
   schedule:
     # every 6 hours (UTC)
     - cron: "0 */6 * * *"
-  # also run whenever crawler code or this workflow is pushed to main
+  # run on every push to main
   push:
     branches: [main]
-    paths:
-      - "crawler/**"
-      - ".github/workflows/crawl.yml"
   workflow_dispatch: {}
 
 permissions:
