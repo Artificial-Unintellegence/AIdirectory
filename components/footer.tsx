@@ -12,7 +12,7 @@ export function Footer() {
             </span>
             <div>
               <p className="text-sm font-semibold">
-                Free<span className="text-gradient">AI</span>Directory
+                Open<span className="text-gradient">Model</span>Hub
               </p>
               <p className="text-xs text-zinc-500">
                 Open-source models &amp; free tokens, discovered daily.

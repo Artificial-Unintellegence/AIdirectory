@@ -7,9 +7,9 @@ import { Footer } from "@/components/footer"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "FreeAI Directory — Open-Source Models & Free Tokens",
+  title: "OpenModelHub — Free AI Models, Tokens & GPU Credits",
   description:
-    "Discover free open-source AI models and providers giving free API tokens. Auto-discovered daily by our crawler.",
+    "Discover free open-source AI models, free API tokens, GPU compute credits and hosted free models. Auto-discovered daily by our crawler.",
 }
 
 export default function RootLayout({

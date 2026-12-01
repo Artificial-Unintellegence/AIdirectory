@@ -22,7 +22,7 @@ export function Nav() {
               <Sparkles className="h-5 w-5 text-white" />
             </span>
             <span className="text-lg font-bold tracking-tight">
-              Free<span className="text-gradient">AI</span>Directory
+              Open<span className="text-gradient">Model</span>Hub
             </span>
           </Link>
 
