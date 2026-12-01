@@ -292,15 +292,19 @@ def rest_patch(table: str, match: dict, payload: dict) -> None:
     r.raise_for_status()
 
 
-def category_column_exists() -> bool:
-    """True once supabase/add_token_categories.sql has been applied."""
+def column_exists(column: str) -> bool:
+    """True when `column` exists on free_tokens (i.e. the migration ran)."""
     r = requests.get(
         f"{SUPABASE_URL}/rest/v1/free_tokens",
         headers=HEADERS,
-        params={"select": "category", "limit": 1},
+        params={"select": column, "limit": 1},
         timeout=30,
     )
     return r.status_code < 300
+
+
+def category_column_exists() -> bool:
+    return column_exists("category")
 
 
 def now_iso() -> str:
@@ -344,12 +348,24 @@ def run(dry_run: bool = False, limit: int | None = None) -> int:
         return 0
 
     # Existing rows that were created by discovery (never touch curated ones).
+    has_category = category_column_exists()
+    has_expiry = column_exists("miss_count")
+    if not has_expiry:
+        print(
+            "WARNING: miss_count/last_seen_at are missing. Expiry tracking is "
+            "disabled until supabase/add_offer_expiry.sql is applied."
+        )
+
+    select_cols = "id,provider_name,is_active,discovered_from"
+    if has_expiry:
+        select_cols += ",miss_count"
+
     existing = {}
     for source in SOURCES:
         try:
             rows = rest_get(
                 "free_tokens",
-                "id,provider_name,is_active,miss_count,discovered_from",
+                select_cols,
                 {"discovered_from": f"like.{source['prefix']}*"},
             )
         except Exception as exc:  # noqa: BLE001
@@ -360,29 +376,29 @@ def run(dry_run: bool = False, limit: int | None = None) -> int:
 
     present = {norm(offer["provider_name"]) for offer in unique}
     stamp = now_iso()
-    has_category = category_column_exists()
 
-    # Expire / revive discovery-sourced rows.
+    # Expire / revive discovery-sourced rows (only when the columns exist).
     expired = 0
     revived = 0
-    for key, row in existing.items():
-        match = {"id": f"eq.{row['id']}"}
-        if key in present:
-            if row.get("is_active") is False or (row.get("miss_count") or 0) > 0:
-                rest_patch(
-                    "free_tokens",
-                    match,
-                    {"is_active": True, "miss_count": 0, "last_seen_at": stamp},
-                )
-                if row.get("is_active") is False:
-                    revived += 1
-        else:
-            misses = (row.get("miss_count") or 0) + 1
-            payload = {"miss_count": misses}
-            if misses >= MISS_LIMIT and row.get("is_active") is not False:
-                payload["is_active"] = False
-                expired += 1
-            rest_patch("free_tokens", match, payload)
+    if has_expiry:
+        for key, row in existing.items():
+            match = {"id": f"eq.{row['id']}"}
+            if key in present:
+                if row.get("is_active") is False or (row.get("miss_count") or 0) > 0:
+                    rest_patch(
+                        "free_tokens",
+                        match,
+                        {"is_active": True, "miss_count": 0, "last_seen_at": stamp},
+                    )
+                    if row.get("is_active") is False:
+                        revived += 1
+            else:
+                misses = (row.get("miss_count") or 0) + 1
+                payload = {"miss_count": misses}
+                if misses >= MISS_LIMIT and row.get("is_active") is not False:
+                    payload["is_active"] = False
+                    expired += 1
+                rest_patch("free_tokens", match, payload)
 
     # Insert new offers / refresh details of ones still present.
     new_rows = []
@@ -405,8 +421,9 @@ def run(dry_run: bool = False, limit: int | None = None) -> int:
             continue
 
         row = dict(offer)
-        row["miss_count"] = 0
-        row["last_seen_at"] = stamp
+        if has_expiry:
+            row["miss_count"] = 0
+            row["last_seen_at"] = stamp
         if not has_category:
             row.pop("category", None)
         new_rows.append(row)
