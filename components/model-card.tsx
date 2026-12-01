@@ -65,7 +65,7 @@ export function ModelCard({
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-indigo-500/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
 
       <div className="relative flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/80 via-violet-500/80 to-fuchsia-500/80 text-base font-bold text-white shadow-lg shadow-indigo-500/20">
             {initial}
           </span>
@@ -81,11 +81,11 @@ export function ModelCard({
         </div>
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold",
+            "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold",
             style.badge
           )}
         >
-          {is_verified && <ShieldCheck className="h-3 w-3" />}
+          {is_verified && <ShieldCheck className="h-3 w-3 shrink-0" />}
           {style.label}
         </span>
       </div>
