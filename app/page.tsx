@@ -4,7 +4,8 @@ import { ModelCard } from "@/components/model-card"
 import { TokenCard } from "@/components/token-card"
 import { ArrowRight, Sparkles, Database, Coins, Boxes } from "lucide-react"
 
-export const dynamic = "force-dynamic"
+// Cached and revalidated every two minutes: instant loads, fresh counts.
+export const revalidate = 120
 
 type Model = {
   id: string
