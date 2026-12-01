@@ -108,6 +108,24 @@ Open [http://localhost:3000](http://localhost:3000)
 app/              # Next.js App Router pages
 components/       # Reusable UI components (cards, search, nav)
 lib/              # Supabase client + utils
+crawler/          # Python crawler + offer discovery
+supabase/         # SQL migrations (categories, suggestions)
+```
+
+## 🤖 Crawler & Discovery
+
+- `crawler/crawl.py` — pulls top Hugging Face models and refreshes the curated
+  provider offers. Runs every 6 hours and on every push to `main`.
+- `crawler/discover.py` — finds **new** token offers automatically by parsing
+  maintained public directories of free LLM APIs (provider pricing pages are
+  mostly JavaScript-rendered, so they are not scraped directly). New rows are
+  inserted with `discovered_from` set to the source; hand-curated rows are never
+  overwritten.
+
+Preview discovery without writing anything:
+
+```bash
+python crawler/discover.py --dry-run
 ```
 
 ## ⚖️ Notes
