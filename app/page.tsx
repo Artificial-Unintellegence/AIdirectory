@@ -103,21 +103,21 @@ export default async function Home() {
               <div className="flex items-center gap-2 text-indigo-300">
                 <Boxes className="h-4 w-4" />
                 <span className="text-xs font-medium uppercase tracking-wide">
-                  Models
+                  Models available
                 </span>
               </div>
               <p className="mt-2 text-3xl font-extrabold">{modelCount}</p>
-              <p className="text-xs text-zinc-500">Open-source &amp; free API</p>
+              <p className="text-xs text-zinc-500">Free &amp; open-source</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left backdrop-blur-xl">
               <div className="flex items-center gap-2 text-emerald-300">
                 <Coins className="h-4 w-4" />
                 <span className="text-xs font-medium uppercase tracking-wide">
-                  Token offers
+                  Token providers
                 </span>
               </div>
               <p className="mt-2 text-3xl font-extrabold">{tokenCount}</p>
-              <p className="text-xs text-zinc-500">Active free credits</p>
+              <p className="text-xs text-zinc-500">Offering free credits</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left backdrop-blur-xl">
               <div className="flex items-center gap-2 text-sky-300">
