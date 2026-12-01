@@ -17,12 +17,17 @@ export type Token = {
   category?: string
 }
 
-const FILTERS = [
+const CATEGORY_FILTERS = [
   { key: "", label: "All" },
   { key: "api_tokens", label: "API tokens" },
   { key: "gpu_compute", label: "GPU compute" },
   { key: "free_models", label: "Free models" },
 ]
+
+function isExpired(token: Token) {
+  if (token.is_active === false) return true
+  return token.expires_at ? new Date(token.expires_at) < new Date() : false
+}
 
 export function TokensExplorer({ tokens }: { tokens: Token[] }) {
   const [active, setActive] = useState("")
@@ -32,19 +37,40 @@ export function TokensExplorer({ tokens }: { tokens: Token[] }) {
     if (fromUrl) setActive(fromUrl)
   }, [])
 
+  const { live, expired } = useMemo(() => {
+    const liveTokens: Token[] = []
+    const expiredTokens: Token[] = []
+    for (const token of tokens) {
+      if (isExpired(token)) expiredTokens.push(token)
+      else liveTokens.push(token)
+    }
+    return { live: liveTokens, expired: expiredTokens }
+  }, [tokens])
+
   const counts = useMemo(() => {
-    const result: Record<string, number> = { "": tokens.length }
-    for (const t of tokens) {
-      const key = t.category || "api_tokens"
+    const result: Record<string, number> = {
+      "": live.length,
+      expired: expired.length,
+    }
+    for (const token of live) {
+      const key = token.category || "api_tokens"
       result[key] = (result[key] ?? 0) + 1
     }
     return result
-  }, [tokens])
+  }, [live, expired])
 
-  const selected = FILTERS.some((f) => f.key === active) ? active : ""
-  const visible = selected
-    ? tokens.filter((t) => (t.category || "api_tokens") === selected)
-    : tokens
+  const filters = [
+    ...CATEGORY_FILTERS,
+    { key: "expired", label: "Expired" },
+  ]
+
+  const selected = filters.some((f) => f.key === active) ? active : ""
+  const visible =
+    selected === "expired"
+      ? expired
+      : selected
+        ? live.filter((t) => (t.category || "api_tokens") === selected)
+        : live
 
   function select(key: string) {
     setActive(key)
@@ -57,24 +83,30 @@ export function TokensExplorer({ tokens }: { tokens: Token[] }) {
   return (
     <>
       <div className="mt-8 flex flex-wrap gap-2">
-        {FILTERS.map((filter) => (
-          <button
-            key={filter.key || "all"}
-            type="button"
-            onClick={() => select(filter.key)}
-            className={cn(
-              "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-              selected === filter.key
-                ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-                : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:bg-white/10"
-            )}
-          >
-            {filter.label}
-            <span className="ml-1.5 text-xs text-zinc-500">
-              {counts[filter.key] ?? 0}
-            </span>
-          </button>
-        ))}
+        {filters.map((filter) => {
+          const isExpiredTab = filter.key === "expired"
+          const isSelected = selected === filter.key
+          return (
+            <button
+              key={filter.key || "all"}
+              type="button"
+              onClick={() => select(filter.key)}
+              className={cn(
+                "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                isSelected
+                  ? isExpiredTab
+                    ? "border-rose-400/30 bg-rose-400/10 text-rose-200"
+                    : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                  : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:bg-white/10"
+              )}
+            >
+              {filter.label}
+              <span className="ml-1.5 text-xs text-zinc-500">
+                {counts[filter.key] ?? 0}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       {visible.length > 0 ? (
@@ -88,10 +120,13 @@ export function TokensExplorer({ tokens }: { tokens: Token[] }) {
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5">
             <Database className="h-6 w-6 text-zinc-400" />
           </span>
-          <h2 className="mt-5 text-xl font-bold">No offers in this category</h2>
+          <h2 className="mt-5 text-xl font-bold">
+            {selected === "expired" ? "No expired offers" : "No offers in this category"}
+          </h2>
           <p className="mt-2 max-w-md text-sm text-zinc-400">
-            Try another category, or check back soon — the crawler refreshes
-            offers automatically.
+            {selected === "expired"
+              ? "Every listed offer is currently active."
+              : "Try another category, or check back soon — the crawler refreshes offers automatically."}
           </p>
         </div>
       )}

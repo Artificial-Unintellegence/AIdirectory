@@ -13,7 +13,6 @@ export default async function TokensPage() {
     const { data: tokensData } = await supabase
       .from("free_tokens")
       .select("*")
-      .eq("is_active", true)
       .order("created_at", { ascending: false })
 
     tokens = tokensData || []
@@ -21,13 +20,18 @@ export default async function TokensPage() {
     console.error("Failed to fetch tokens:", e)
   }
 
+  const liveCount = tokens.filter((t) => {
+    if (t.is_active === false) return false
+    return t.expires_at ? new Date(t.expires_at) >= new Date() : true
+  }).length
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
             <Coins className="h-3.5 w-3.5 text-emerald-300" />
-            {tokens.length} offers
+            {liveCount} live offers
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Free <span className="text-gradient-emerald">AI credits</span>

@@ -47,11 +47,19 @@ export function TokenCard({
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06] hover:shadow-2xl hover:shadow-emerald-500/10",
-        inactive && "opacity-60"
+        "group relative flex flex-col overflow-hidden rounded-2xl border bg-white/[0.03] p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white/[0.06] hover:shadow-2xl",
+        inactive
+          ? "border-rose-400/25 hover:border-rose-400/40 hover:shadow-rose-500/10"
+          : "border-white/10 hover:border-white/20 hover:shadow-emerald-500/10"
       )}
     >
       <div className="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-emerald-500/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
+
+      {inactive && (
+        <div className="relative -mx-5 -mt-5 mb-4 border-b border-rose-400/20 bg-rose-500/15 px-5 py-1.5 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-rose-300">
+          Offer expired
+        </div>
+      )}
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">

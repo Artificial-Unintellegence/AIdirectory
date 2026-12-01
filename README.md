@@ -120,7 +120,8 @@ supabase/         # SQL migrations (categories, suggestions)
   maintained public directories of free LLM APIs (provider pricing pages are
   mostly JavaScript-rendered, so they are not scraped directly). New rows are
   inserted with `discovered_from` set to the source; hand-curated rows are never
-  overwritten.
+  overwritten. Offers that disappear from the source for two consecutive runs are
+  marked expired (red ribbon, "Expired" tab) and auto-revive if they come back.
 
 Preview discovery without writing anything:
 

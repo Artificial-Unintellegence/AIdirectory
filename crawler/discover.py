@@ -1,14 +1,13 @@
 """
 Free AI Directory — offer discovery
 
-Finds NEW free token / credit offers automatically.
+Finds NEW free token / credit offers automatically and retires offers that
+disappear from the source (marked expired, never deleted).
 
 Why not scrape provider pricing pages directly? Most of them render pricing
 with JavaScript, so a plain HTTP fetch returns no offer text. Instead we parse
 maintained open-source directories of free LLM APIs (they track the provider
 pricing pages daily) and turn their tables into structured offers.
-
-Sources are plain markdown on GitHub, so parsing is stable and cheap.
 
 Run:
   SUPABASE_URL=... SUPABASE_SERVICE_KEY=... python crawler/discover.py
@@ -19,6 +18,7 @@ import argparse
 import os
 import re
 import sys
+from datetime import datetime, timezone
 
 import requests
 
@@ -58,6 +58,9 @@ GPU_PROVIDERS = {
     "amdaideveloperprogram",
 }
 GPU_PROVIDERS = {re.sub(r"[^a-z0-9]", "", p) for p in GPU_PROVIDERS}
+
+# A discovered offer is marked expired after this many consecutive misses.
+MISS_LIMIT = 2
 
 # Source display name -> canonical name already used in our database.
 ALIASES = {
@@ -249,11 +252,11 @@ def fetch_markdown(url: str) -> str:
     raise RuntimeError(f"could not fetch {url}: {last_error}")
 
 
-def rest_get(table: str, select: str = "*") -> list:
+def rest_get(table: str, select: str = "*", params: dict | None = None) -> list:
     r = requests.get(
         f"{SUPABASE_URL}/rest/v1/{table}",
         headers=HEADERS,
-        params={"select": select},
+        params={"select": select, **(params or {})},
         timeout=30,
     )
     if r.status_code >= 300:
@@ -276,17 +279,6 @@ def rest_insert(table: str, rows: list) -> None:
     r.raise_for_status()
 
 
-def category_column_exists() -> bool:
-    """True once supabase/add_token_categories.sql has been applied."""
-    r = requests.get(
-        f"{SUPABASE_URL}/rest/v1/free_tokens",
-        headers=HEADERS,
-        params={"select": "category", "limit": 1},
-        timeout=30,
-    )
-    return r.status_code < 300
-
-
 def rest_patch(table: str, match: dict, payload: dict) -> None:
     r = requests.patch(
         f"{SUPABASE_URL}/rest/v1/{table}",
@@ -298,6 +290,21 @@ def rest_patch(table: str, match: dict, payload: dict) -> None:
     if r.status_code >= 300:
         print(f"  PATCH {table} error {r.status_code}: {r.text[:300]}")
     r.raise_for_status()
+
+
+def category_column_exists() -> bool:
+    """True once supabase/add_token_categories.sql has been applied."""
+    r = requests.get(
+        f"{SUPABASE_URL}/rest/v1/free_tokens",
+        headers=HEADERS,
+        params={"select": "category", "limit": 1},
+        timeout=30,
+    )
+    return r.status_code < 300
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 def run(dry_run: bool = False, limit: int | None = None) -> int:
@@ -336,50 +343,82 @@ def run(dry_run: bool = False, limit: int | None = None) -> int:
         print(f"Dry run: {len(unique)} candidate offers.")
         return 0
 
-    existing_rows = rest_get("free_tokens", "provider_name,discovered_from")
-    existing = {
-        norm(row["provider_name"]): row.get("discovered_from") or ""
-        for row in existing_rows
-    }
+    # Existing rows that were created by discovery (never touch curated ones).
+    existing = {}
+    for source in SOURCES:
+        try:
+            rows = rest_get(
+                "free_tokens",
+                "id,provider_name,is_active,miss_count,discovered_from",
+                {"discovered_from": f"like.{source['prefix']}*"},
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"  could not load existing rows: {exc}")
+            rows = []
+        for row in rows:
+            existing[norm(row["provider_name"])] = row
 
+    present = {norm(offer["provider_name"]) for offer in unique}
+    stamp = now_iso()
     has_category = category_column_exists()
 
-    new_rows = []
-    updated = 0
+    # Expire / revive discovery-sourced rows.
+    expired = 0
+    revived = 0
+    for key, row in existing.items():
+        match = {"id": f"eq.{row['id']}"}
+        if key in present:
+            if row.get("is_active") is False or (row.get("miss_count") or 0) > 0:
+                rest_patch(
+                    "free_tokens",
+                    match,
+                    {"is_active": True, "miss_count": 0, "last_seen_at": stamp},
+                )
+                if row.get("is_active") is False:
+                    revived += 1
+        else:
+            misses = (row.get("miss_count") or 0) + 1
+            payload = {"miss_count": misses}
+            if misses >= MISS_LIMIT and row.get("is_active") is not False:
+                payload["is_active"] = False
+                expired += 1
+            rest_patch("free_tokens", match, payload)
 
+    # Insert new offers / refresh details of ones still present.
+    new_rows = []
+    refreshed = 0
     for offer in unique:
         key = norm(offer["provider_name"])
-        row = {k: v for k, v in offer.items() if k != "provider_name"}
-
-        if key not in existing:
-            new_rows.append(offer)
+        if key in existing:
+            if str(existing[key].get("discovered_from") or "").startswith(
+                "free-llm-api-resources"
+            ) and key in present:
+                payload = {k: v for k, v in offer.items() if k != "provider_name"}
+                if not has_category:
+                    payload.pop("category", None)
+                rest_patch(
+                    "free_tokens",
+                    {"id": f"eq.{existing[key]['id']}"},
+                    payload,
+                )
+                refreshed += 1
             continue
 
-        # Refresh only rows that discovery itself created; never overwrite the
-        # hand-curated entries.
-        if str(existing[key]).startswith("free-llm-api-resources"):
-            payload = dict(row)
-            if not has_category:
-                payload.pop("category", None)
-            rest_patch(
-                "free_tokens",
-                {"provider_name": f"eq.{offer['provider_name']}"},
-                payload,
-            )
-            updated += 1
+        row = dict(offer)
+        row["miss_count"] = 0
+        row["last_seen_at"] = stamp
+        if not has_category:
+            row.pop("category", None)
+        new_rows.append(row)
 
     if limit:
         new_rows = new_rows[:limit]
 
-    if not has_category:
-        print("WARNING: category column missing; inserting with default category.")
-        for row in new_rows:
-            row.pop("category", None)
-
     rest_insert("free_tokens", new_rows)
     print(
-        f"Discovery: {len(new_rows)} new offers inserted, "
-        f"{updated} refreshed, {len(unique) - len(new_rows) - updated} already known."
+        f"Discovery: {len(new_rows)} new, {refreshed} refreshed, "
+        f"{expired} expired, {revived} revived, "
+        f"{len(unique) - len(new_rows) - refreshed} already known."
     )
 
     if sources_ok == 0:
