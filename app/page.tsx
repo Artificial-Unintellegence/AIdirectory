@@ -33,24 +33,37 @@ type Token = {
 export default async function Home() {
   let models: Model[] = []
   let tokens: Token[] = []
+  let modelCount = 0
+  let tokenCount = 0
 
   try {
-    const [modelsResult, tokensResult] = await Promise.all([
-      supabase
-        .from("ai_models")
-        .select("*")
-        .eq("is_verified", true)
-        .order("created_at", { ascending: false })
-        .limit(6),
-      supabase
-        .from("free_tokens")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false })
-        .limit(4),
-    ])
+    const [modelsResult, tokensResult, modelCountResult, tokenCountResult] =
+      await Promise.all([
+        supabase
+          .from("ai_models")
+          .select("*")
+          .eq("is_verified", true)
+          .order("created_at", { ascending: false })
+          .limit(6),
+        supabase
+          .from("free_tokens")
+          .select("*")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("ai_models")
+          .select("*", { count: "exact", head: true })
+          .eq("is_verified", true),
+        supabase
+          .from("free_tokens")
+          .select("*", { count: "exact", head: true })
+          .eq("is_active", true),
+      ])
     models = modelsResult.data || []
     tokens = tokensResult.data || []
+    modelCount = modelCountResult.count ?? models.length
+    tokenCount = tokenCountResult.count ?? tokens.length
   } catch (e) {
     console.error("Failed to fetch initial data:", e)
   }
@@ -93,7 +106,7 @@ export default async function Home() {
                   Models
                 </span>
               </div>
-              <p className="mt-2 text-3xl font-extrabold">{models.length}</p>
+              <p className="mt-2 text-3xl font-extrabold">{modelCount}</p>
               <p className="text-xs text-zinc-500">Open-source &amp; free API</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left backdrop-blur-xl">
@@ -103,7 +116,7 @@ export default async function Home() {
                   Token offers
                 </span>
               </div>
-              <p className="mt-2 text-3xl font-extrabold">{tokens.length}</p>
+              <p className="mt-2 text-3xl font-extrabold">{tokenCount}</p>
               <p className="text-xs text-zinc-500">Active free credits</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left backdrop-blur-xl">
