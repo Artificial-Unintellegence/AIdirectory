@@ -30,9 +30,13 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 
 HEADERS = {
     "apikey": SUPABASE_KEY,
-    "Authorization": f"Bearer {SUPABASE_KEY}",
     "Content-Type": "application/json",
 }
+
+# Legacy JWT keys (eyJ...) need the Authorization header. New keys
+# (sb_secret_...) must NOT be sent as a Bearer token.
+if SUPABASE_KEY.startswith("eyJ"):
+    HEADERS["Authorization"] = f"Bearer {SUPABASE_KEY}"
 
 # Hugging Face pipeline_tag -> our category
 CATEGORY_MAP = {
@@ -176,6 +180,8 @@ def rest_get(table: str, select: str = "*") -> list:
         params={"select": select},
         timeout=30,
     )
+    if r.status_code >= 300:
+        print(f"  GET {table} error {r.status_code}: {r.text[:400]}")
     r.raise_for_status()
     return r.json()
 
@@ -190,7 +196,7 @@ def rest_insert(table: str, rows: list) -> None:
         timeout=60,
     )
     if r.status_code >= 300:
-        print(f"  insert error {r.status_code}: {r.text[:400]}")
+        print(f"  INSERT {table} error {r.status_code}: {r.text[:400]}")
     r.raise_for_status()
 
 
@@ -204,7 +210,7 @@ def fetch_hf_models(limit: int = 300) -> list:
     return r.json()
 
 
-def crawl_models(max_new: int = 60) -> None:
+def crawl_models(max_new: int = 60) -> int:
     existing = {row["name"].lower() for row in rest_get("ai_models", "name")}
     models = fetch_hf_models()
 
@@ -248,10 +254,14 @@ def crawl_models(max_new: int = 60) -> None:
 
     rest_insert("ai_models", rows)
     print(f"Models: inserted {len(rows)} new")
+    return len(rows)
 
 
-def crawl_tokens() -> None:
-    existing = {row["provider_name"].lower() for row in rest_get("free_tokens", "provider_name")}
+def crawl_tokens() -> int:
+    existing = {
+        row["provider_name"].lower()
+        for row in rest_get("free_tokens", "provider_name")
+    }
 
     rows = []
     for t in FREE_TOKENS:
@@ -268,15 +278,26 @@ def crawl_tokens() -> None:
 
     rest_insert("free_tokens", rows)
     print(f"Tokens: inserted {len(rows)} new")
+    return len(rows)
 
 
 if __name__ == "__main__":
+    failures = []
+
     try:
         crawl_models()
     except Exception as exc:  # noqa: BLE001
         print(f"Model crawl failed: {exc}")
+        failures.append("models")
 
     try:
         crawl_tokens()
     except Exception as exc:  # noqa: BLE001
         print(f"Token crawl failed: {exc}")
+        failures.append("tokens")
+
+    if failures:
+        print(f"FAILED: {', '.join(failures)}")
+        sys.exit(1)
+
+    print("Crawl complete.")
