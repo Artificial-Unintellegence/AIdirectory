@@ -170,6 +170,13 @@ FREE_TOKENS = [
         "requirements": "NVIDIA account",
         "claim_url": "https://build.nvidia.com",
     },
+    {
+        "provider_name": "AMD AI Developer Program",
+        "offer_amount": "$100 free AMD Developer Cloud credits",
+        "validity_period": "30 days after activation",
+        "requirements": "Apply and be approved for the AMD AI Developer Program",
+        "claim_url": "https://developer.amd.com/ai-developer-program/",
+    },
 ]
 
 
