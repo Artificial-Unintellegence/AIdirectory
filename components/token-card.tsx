@@ -4,6 +4,17 @@ import Link from "next/link"
 import { ArrowUpRight, Coins, Clock, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
+export type TokenCategory = "api_tokens" | "gpu_compute" | "free_models"
+
+const CATEGORY_META: Record<
+  TokenCategory,
+  { label: string; className: string }
+> = {
+  api_tokens: { label: "API tokens", className: "text-emerald-300" },
+  gpu_compute: { label: "GPU compute", className: "text-sky-300" },
+  free_models: { label: "Free models", className: "text-amber-300" },
+}
+
 interface TokenCardProps {
   id: string
   provider_name: string
@@ -13,6 +24,7 @@ interface TokenCardProps {
   claim_url: string
   expires_at?: string
   is_active?: boolean
+  category?: string
 }
 
 export function TokenCard({
@@ -23,10 +35,14 @@ export function TokenCard({
   claim_url,
   expires_at,
   is_active = true,
+  category,
 }: TokenCardProps) {
   const isExpired = expires_at ? new Date(expires_at) < new Date() : false
   const inactive = isExpired || !is_active
   const initial = provider_name?.charAt(0)?.toUpperCase() ?? "T"
+  const meta =
+    CATEGORY_META[(category as TokenCategory) ?? "api_tokens"] ??
+    CATEGORY_META.api_tokens
 
   return (
     <div
@@ -46,7 +62,9 @@ export function TokenCard({
             <h3 className="truncate text-base font-semibold text-white">
               {provider_name}
             </h3>
-            <p className="text-xs text-zinc-400">API credits</p>
+            <p className={cn("text-xs font-medium", meta.className)}>
+              {meta.label}
+            </p>
           </div>
         </div>
         <span

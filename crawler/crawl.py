@@ -1,7 +1,7 @@
 """
 Free AI Directory — crawler
 
-Discovers free/open-source AI models (Hugging Face) and free token/credit
+Discovers free/open-source AI models (Hugging Face) and free credit / token
 offers (curated provider list) and writes them to Supabase.
 
 Run:
@@ -63,10 +63,20 @@ CATEGORY_MAP = {
     "video-classification": "video",
 }
 
+# Offer categories used by the UI.
+#   api_tokens  -> free API credits / token quota
+#   gpu_compute -> free GPU hours / compute credits
+#   free_models -> free access to hosted models (no credit needed)
+API_TOKENS = "api_tokens"
+GPU_COMPUTE = "gpu_compute"
+FREE_MODELS = "free_models"
+
 # Curated list of providers currently offering free credits / free tiers.
 FREE_TOKENS = [
+    # ---------- API tokens & credits ----------
     {
         "provider_name": "Groq",
+        "category": API_TOKENS,
         "offer_amount": "$5 free credits",
         "validity_period": "One-time",
         "requirements": "Sign up, no card required",
@@ -74,6 +84,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Together AI",
+        "category": API_TOKENS,
         "offer_amount": "$5 free credits",
         "validity_period": "First month",
         "requirements": "Email signup",
@@ -81,6 +92,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Cerebras",
+        "category": API_TOKENS,
         "offer_amount": "1M free tokens",
         "validity_period": "30 days",
         "requirements": "Email signup",
@@ -88,6 +100,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Google AI Studio (Gemini)",
+        "category": API_TOKENS,
         "offer_amount": "Free tier",
         "validity_period": "Ongoing",
         "requirements": "Google account",
@@ -95,20 +108,15 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Mistral AI",
+        "category": API_TOKENS,
         "offer_amount": "Free tier",
         "validity_period": "Ongoing",
         "requirements": "Email signup",
         "claim_url": "https://console.mistral.ai",
     },
     {
-        "provider_name": "OpenRouter",
-        "offer_amount": "Free models",
-        "validity_period": "Ongoing",
-        "requirements": "Email signup",
-        "claim_url": "https://openrouter.ai/models?max_price=0",
-    },
-    {
         "provider_name": "Cohere",
+        "category": API_TOKENS,
         "offer_amount": "Free trial credits",
         "validity_period": "Trial",
         "requirements": "Email signup",
@@ -116,13 +124,15 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Hugging Face",
-        "offer_amount": "Free Inference credits",
+        "category": API_TOKENS,
+        "offer_amount": "Free inference credits",
         "validity_period": "Monthly",
         "requirements": "Account",
         "claim_url": "https://huggingface.co",
     },
     {
         "provider_name": "DeepSeek",
+        "category": API_TOKENS,
         "offer_amount": "Free trial credits",
         "validity_period": "Trial",
         "requirements": "Sign up",
@@ -130,6 +140,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Fireworks AI",
+        "category": API_TOKENS,
         "offer_amount": "$1 free credits",
         "validity_period": "One-time",
         "requirements": "Sign up",
@@ -137,6 +148,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "SambaNova",
+        "category": API_TOKENS,
         "offer_amount": "Free tier",
         "validity_period": "Ongoing",
         "requirements": "Sign up",
@@ -144,6 +156,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "AI21 Labs",
+        "category": API_TOKENS,
         "offer_amount": "Free trial",
         "validity_period": "Trial",
         "requirements": "Sign up",
@@ -151,6 +164,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Perplexity",
+        "category": API_TOKENS,
         "offer_amount": "Free API credits",
         "validity_period": "Monthly",
         "requirements": "Sign up",
@@ -158,6 +172,7 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "Replicate",
+        "category": API_TOKENS,
         "offer_amount": "Free trial credits",
         "validity_period": "Trial",
         "requirements": "Sign up",
@@ -165,17 +180,109 @@ FREE_TOKENS = [
     },
     {
         "provider_name": "NVIDIA NIM",
+        "category": API_TOKENS,
         "offer_amount": "Free credits",
         "validity_period": "Ongoing",
         "requirements": "NVIDIA account",
         "claim_url": "https://build.nvidia.com",
     },
     {
+        "provider_name": "GitHub Models",
+        "category": API_TOKENS,
+        "offer_amount": "150 free requests/day",
+        "validity_period": "Daily",
+        "requirements": "GitHub account",
+        "claim_url": "https://github.com/marketplace/models",
+    },
+    {
+        "provider_name": "Cloudflare Workers AI",
+        "category": API_TOKENS,
+        "offer_amount": "10,000 free neurons/day",
+        "validity_period": "Daily",
+        "requirements": "Cloudflare account",
+        "claim_url": "https://developers.cloudflare.com/workers-ai/",
+    },
+    {
+        "provider_name": "Alibaba Cloud Model Studio",
+        "category": API_TOKENS,
+        "offer_amount": "1M free tokens per model",
+        "validity_period": "90 days",
+        "requirements": "Alibaba Cloud account (Singapore region)",
+        "claim_url": "https://www.alibabacloud.com/en/product/modelstudio",
+    },
+    {
+        "provider_name": "Hyperbolic",
+        "category": API_TOKENS,
+        "offer_amount": "$1 free credit",
+        "validity_period": "One-time",
+        "requirements": "Phone verification",
+        "claim_url": "https://app.hyperbolic.ai",
+    },
+    {
+        "provider_name": "Nebius AI Studio",
+        "category": API_TOKENS,
+        "offer_amount": "$1 free credits",
+        "validity_period": "Trial",
+        "requirements": "Sign up",
+        "claim_url": "https://studio.nebius.com",
+    },
+    # ---------- Free hosted models ----------
+    {
+        "provider_name": "OpenRouter",
+        "category": FREE_MODELS,
+        "offer_amount": "Free models",
+        "validity_period": "Ongoing",
+        "requirements": "Email signup",
+        "claim_url": "https://openrouter.ai/models?max_price=0",
+    },
+    {
+        "provider_name": "Z.ai (Zhipu GLM)",
+        "category": FREE_MODELS,
+        "offer_amount": "Free GLM Flash models",
+        "validity_period": "Ongoing",
+        "requirements": "Sign up",
+        "claim_url": "https://z.ai",
+    },
+    # ---------- GPU compute credits ----------
+    {
         "provider_name": "AMD AI Developer Program",
+        "category": GPU_COMPUTE,
         "offer_amount": "$100 free AMD Developer Cloud credits",
         "validity_period": "30 days after activation",
         "requirements": "Apply and be approved for the AMD AI Developer Program",
         "claim_url": "https://developer.amd.com/ai-developer-program/",
+    },
+    {
+        "provider_name": "Modal",
+        "category": GPU_COMPUTE,
+        "offer_amount": "$30 free compute/month",
+        "validity_period": "Monthly",
+        "requirements": "Sign up",
+        "claim_url": "https://modal.com",
+    },
+    {
+        "provider_name": "Lightning AI",
+        "category": GPU_COMPUTE,
+        "offer_amount": "30 free credits (~22 GPU hrs)",
+        "validity_period": "One-time",
+        "requirements": "Sign up",
+        "claim_url": "https://lightning.ai",
+    },
+    {
+        "provider_name": "Google Colab",
+        "category": GPU_COMPUTE,
+        "offer_amount": "Free T4 GPU",
+        "validity_period": "~15-30 hrs/week",
+        "requirements": "Google account",
+        "claim_url": "https://colab.research.google.com",
+    },
+    {
+        "provider_name": "Kaggle",
+        "category": GPU_COMPUTE,
+        "offer_amount": "30 free GPU hrs/week",
+        "validity_period": "Weekly",
+        "requirements": "Kaggle account",
+        "claim_url": "https://www.kaggle.com/docs/efficient-gpu-usage",
     },
 ]
 
@@ -204,6 +311,20 @@ def rest_insert(table: str, rows: list) -> None:
     )
     if r.status_code >= 300:
         print(f"  INSERT {table} error {r.status_code}: {r.text[:400]}")
+    r.raise_for_status()
+
+
+def rest_patch(table: str, match: dict, payload: dict) -> None:
+    """Update every row matching `match` (PostgREST filter, e.g. {'id': 'eq.1'})."""
+    r = requests.patch(
+        f"{SUPABASE_URL}/rest/v1/{table}",
+        headers={**HEADERS, "Prefer": "return=minimal"},
+        params=match,
+        json=payload,
+        timeout=30,
+    )
+    if r.status_code >= 300:
+        print(f"  PATCH {table} error {r.status_code}: {r.text[:400]}")
     r.raise_for_status()
 
 
@@ -264,28 +385,57 @@ def crawl_models(max_new: int = 60) -> int:
     return len(rows)
 
 
+def category_column_exists() -> bool:
+    """True once supabase/add_token_categories.sql has been applied."""
+    r = requests.get(
+        f"{SUPABASE_URL}/rest/v1/free_tokens",
+        headers=HEADERS,
+        params={"select": "category", "limit": 1},
+        timeout=30,
+    )
+    return r.status_code < 300
+
+
 def crawl_tokens() -> int:
+    has_category = category_column_exists()
+    if not has_category:
+        print(
+            "WARNING: free_tokens.category is missing. Run "
+            "supabase/add_token_categories.sql in Supabase to enable categories."
+        )
+
     existing = {
         row["provider_name"].lower()
         for row in rest_get("free_tokens", "provider_name")
     }
 
-    rows = []
-    for t in FREE_TOKENS:
-        if t["provider_name"].lower() in existing:
-            continue
-        rows.append(
-            {
-                **t,
-                "is_active": True,
-                "discovered_from": "curated-list",
-            }
-        )
-        existing.add(t["provider_name"].lower())
+    new_rows = []
+    updated = 0
 
-    rest_insert("free_tokens", rows)
-    print(f"Tokens: inserted {len(rows)} new")
-    return len(rows)
+    for t in FREE_TOKENS:
+        payload = {
+            **t,
+            "is_active": True,
+            "discovered_from": "curated-list",
+        }
+        if not has_category:
+            payload.pop("category", None)
+
+        if t["provider_name"].lower() in existing:
+            # Keep existing rows fresh (and backfill the category column).
+            rest_patch(
+                "free_tokens",
+                {"provider_name": f"eq.{t['provider_name']}"},
+                payload,
+            )
+            updated += 1
+        else:
+            new_rows.append(payload)
+            existing.add(t["provider_name"].lower())
+
+    rest_insert("free_tokens", new_rows)
+    print(f"Tokens: inserted {len(new_rows)} new, updated {updated} existing")
+    return len(new_rows)
 
 
 if __name__ == "__main__":

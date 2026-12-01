@@ -28,6 +28,7 @@ type Token = {
   claim_url: string
   expires_at?: string
   is_active?: boolean
+  category?: string
 }
 
 export default async function Home() {
