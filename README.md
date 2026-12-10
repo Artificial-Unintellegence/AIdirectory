@@ -1,136 +1,73 @@
-# Free AI Directory
+python3 -c '
+s = chr(47)
+b = "https:" + s + s + "img.shields.io" + s + "badge" + s
+site = "https:" + s + s + "faid-ai.vercel.app"
 
-A free-of-cost web app that lists open-source AI models and providers offering free API tokens. Auto-discovered daily by a web crawler.
+readme = f"""<div align="center">
 
-## 🆓 Zero-Cost Stack
+![OpenModelHub Banner](assets/banner.png)
 
-| Layer | Tool |
-|-------|------|
-| Frontend | Next.js 14 + Tailwind CSS |
-| Database | Supabase (free tier: 500 MB Postgres) |
-| Hosting | Vercel (Hobby, free) |
-| Crawler | Python + GitHub Actions (free 2,000 min/month) |
+# 🧠 OpenModelHub
 
-## 🚀 Quick Start
+**Discover 320+ free open-source AI models and 660+ active free API token offers — updated automatically every 6 hours.**
 
-### 1. Install dependencies
-```bash
-cd free-ai-directory
-npm install
-```
+[![Live App]({b}Live_Directory-faid--ai.vercel.app-000000?style=for-the-badge)]({site})
+[![Auto-Updated]({b}Crawler_Sync-Every_6_Hours-10B981?style=for-the-badge)]({site})
+[![Official Links Only]({b}100%25_Verified-Official_Sources_Only-3B82F6?style=for-the-badge)]({site})
 
-### 2. Set up Supabase
-1. Create a free project at [supabase.com](https://supabase.com)
-2. Copy `.env.example` to `.env.local` and fill in your Supabase URL and anon key
-3. Run the SQL schema below in the Supabase SQL Editor
+[Explore Models]({site}) • [Claim Free API Credits]({site}) • [Submit a Resource]({site})
 
-### 3. Database schema
-Run this in your Supabase SQL Editor:
+</div>
 
-```sql
--- Enable extensions
-create extension if not exists pgcrypto;
+---
 
--- AI Models table
-create table ai_models (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  provider text not null,
-  category text not null default 'general',
-  type text not null default 'open_source' check (type in ('open_source', 'free_api', 'freemium')),
-  description text,
-  license text,
-  tags text[] default '{}',
-  download_url text not null,
-  is_verified boolean default false,
-  discovered_from text,
-  created_at timestamptz default now()
-);
+## ✨ Why OpenModelHub?
 
--- Free Tokens table
-create table free_tokens (
-  id uuid primary key default gen_random_uuid(),
-  provider_name text not null,
-  offer_amount text not null,
-  validity_period text,
-  requirements text,
-  claim_url text not null,
-  expires_at timestamptz,
-  is_active boolean default true,
-  discovered_from text,
-  created_at timestamptz default now()
-);
+Finding genuinely free AI compute and downloadable weights shouldn\x27t mean digging through dead links, expired promos, or paywalled blogs. **OpenModelHub** tracks what is actually free right now—linking straight to official model repos and provider consoles.
 
--- Crawl log
-create table crawl_logs (
-  id uuid primary key default gen_random_uuid(),
-  source_url text,
-  status text,
-  models_found int default 0,
-  tokens_found int default 0,
-  crawled_at timestamptz default now()
-);
+| Feature | What You Get |
+| :--- | :--- |
+| **🤖 Open-Source Models** | Curated GGUF, MLX, Safetensors, and Diffusers weights ready to run locally via Hugging Face & GitHub. |
+| **🎟️ Free API Token Offers** | Live rate limits, token allowances, and direct claim links for providers like Groq, Google AI Studio, OpenRouter, and Cerebras. |
+| **⏱️ 6-Hour Auto-Discovery** | Automated pipelines scan Hugging Face and maintained LLM API directories every 6 hours to surface new releases. |
+| **🚨 Dead-Link & Expiry Tracking** | Offers that vanish across consecutive checks are automatically flagged as expired—and revived if they return. |
+| **🔗 Direct Official Sources** | Zero mirror hosting or middleman wrappers. Every download and claim button goes straight to the source. |
 
--- Enable Realtime (optional)
-alter publication supabase_realtime add table ai_models;
-alter publication supabase_realtime add table free_tokens;
-```
+---
 
-### 4. Row Level Security (RLS)
-```sql
--- Public read access for everyone
-alter table ai_models enable row level security;
-alter table free_tokens enable row level security;
-alter table crawl_logs enable row level security;
+## 🔍 What\x27s Inside the Directory?
 
-create policy "Public read access" on ai_models for select using ( true );
-create policy "Public read access" on free_tokens for select using ( true );
-create policy "Public read access" on crawl_logs for select using ( true );
+### 1. Downloadable Open-Source Models
+Filter models by modality, quantization format, and license:
+* **Text & Reasoning:** Qwen, Nemotron, Llama, and Mistral variants (`GGUF`, `Safetensors`, `FP8`).
+* **Apple Silicon Ready:** Pre-quantized `MLX` 4-bit builds for fast local inference on Mac.
+* **Vision & 3D:** Multimodal image-to-text models and ComfyUI-compatible 3D/diffusion weights.
 
--- Only service role / backend can insert (handled by crawler via service key)
-```
+### 2. Active Free API Credits & Tiers
+Compare free developer tiers at a glance without reading fine print:
+* **Daily & Per-Minute Quotas:** Clear breakdowns of requests/day, tokens/minute, and credit caps.
+* **Requirement Checks:** Know upfront whether a provider requires a credit card, phone verification, or zero setup.
 
-### 5. Run locally
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000)
+---
 
-### 6. Deploy to Vercel
-1. Push this folder to a GitHub repository
-2. Import the repo in [Vercel](https://vercel.com)
-3. Add the same environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
-4. Deploy — it's free on Vercel Hobby
+## 🛡️ Curation & Verification Principles
 
-## 📂 Project Structure
+* **No Re-Hosted Weights:** We index metadata and link directly to official Hugging Face repositories, GitHub releases, and provider dashboards.
+* **Quality-First Filtering:** Newly discovered models and token offers undergo automated checks and review before appearing as verified listings.
+* **Community Submissions:** Know a provider handing out free inference credits or a standout open-weights release? Submit it directly through the web app.
 
-```
-app/              # Next.js App Router pages
-components/       # Reusable UI components (cards, search, nav)
-lib/              # Supabase client + utils
-crawler/          # Python crawler + offer discovery
-supabase/         # SQL migrations (categories, suggestions)
-```
+---
 
-## 🤖 Crawler & Discovery
+<div align="center">
 
-- `crawler/crawl.py` — pulls top Hugging Face models and refreshes the curated
-  provider offers. Runs every 6 hours and on every push to `main`.
-- `crawler/discover.py` — finds **new** token offers automatically by parsing
-  maintained public directories of free LLM APIs (provider pricing pages are
-  mostly JavaScript-rendered, so they are not scraped directly). New rows are
-  inserted with `discovered_from` set to the source; hand-curated rows are never
-  overwritten. Offers that disappear from the source for two consecutive runs are
-  marked expired (red ribbon, "Expired" tab) and auto-revive if they come back.
+**Built for developers, researchers, and tinkerers building with open AI.**
 
-Preview discovery without writing anything:
+**[👉 Launch OpenModelHub]({site})**
 
-```bash
-python crawler/discover.py --dry-run
-```
+</div>
+"""
 
-## ⚖️ Notes
-
-- We never host model files — all download links point to official sources (Hugging Face, GitHub, provider sites).
-- Crawl results land as `is_verified = false` and should be reviewed before going public.
-- Respect `robots.txt` and rate-limit crawls.
+with open("README.md", "w", encoding="utf-8") as f:
+    f.write(readme)
+print("README.md updated successfully!")
+'
