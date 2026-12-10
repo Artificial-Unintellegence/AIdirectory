@@ -1,12 +1,14 @@
 <div align="center">
 
+![OpenModelHub Banner](assets/banner.png)
+
 # 🧠 OpenModelHub
 
 **Discover 320+ free open-source AI models and 660+ active free API token offers — updated automatically every 6 hours.**
 
-[![Live App](https://shields.io🌐_Live_Directory-faid--ai.vercel.app-000000?style=for-the-badge)](https://vercel.app)
-[![Auto-Updated](https://shields.io🔄_Crawler_Sync-Every_6_Hours-10B981?style=for-the-badge)](https://vercel.app)
-[![Official Links Only](https://shields.io🛡️_100%25_Verified-Official_Sources_Only-3B82F6?style=for-the-badge)](https://vercel.app)
+[![Live App](https://shields.io)](https://vercel.app)
+[![Auto-Updated](https://shields.io)](https://vercel.app)
+[![Official Links Only](https://shields.io)](https://vercel.app)
 
 [Explore Models](https://vercel.app) • [Claim Free API Credits](https://vercel.app) • [Submit a Resource](https://vercel.app)
 
