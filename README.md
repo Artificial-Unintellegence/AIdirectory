@@ -1,9 +1,4 @@
-python3 -c '
-s = chr(47)
-b = "https:" + s + s + "img.shields.io" + s + "badge" + s
-site = "https:" + s + s + "faid-ai.vercel.app"
-
-readme = f"""<div align="center">
+<div align="center">
 
 ![OpenModelHub Banner](assets/banner.png)
 
@@ -11,11 +6,11 @@ readme = f"""<div align="center">
 
 **Discover 320+ free open-source AI models and 660+ active free API token offers — updated automatically every 6 hours.**
 
-[![Live App]({b}Live_Directory-faid--ai.vercel.app-000000?style=for-the-badge)]({site})
-[![Auto-Updated]({b}Crawler_Sync-Every_6_Hours-10B981?style=for-the-badge)]({site})
-[![Official Links Only]({b}100%25_Verified-Official_Sources_Only-3B82F6?style=for-the-badge)]({site})
+[![Live App](https://img.shields.io/badge/Live_Directory-faid--ai.vercel.app-000000?style=for-the-badge)](https://faid-ai.vercel.app)
+[![Auto-Updated](https://img.shields.io/badge/Crawler_Sync-Every_6_Hours-10B981?style=for-the-badge)](https://faid-ai.vercel.app)
+[![Official Links Only](https://img.shields.io/badge/100%25_Verified-Official_Sources_Only-3B82F6?style=for-the-badge)](https://faid-ai.vercel.app)
 
-[Explore Models]({site}) • [Claim Free API Credits]({site}) • [Submit a Resource]({site})
+[Explore Models](https://faid-ai.vercel.app) • [Claim Free API Credits](https://faid-ai.vercel.app) • [Submit a Resource](https://faid-ai.vercel.app)
 
 </div>
 
@@ -23,7 +18,7 @@ readme = f"""<div align="center">
 
 ## ✨ Why OpenModelHub?
 
-Finding genuinely free AI compute and downloadable weights shouldn\x27t mean digging through dead links, expired promos, or paywalled blogs. **OpenModelHub** tracks what is actually free right now—linking straight to official model repos and provider consoles.
+Finding genuinely free AI compute and downloadable weights shouldn't mean digging through dead links, expired promos, or paywalled blogs. **OpenModelHub** tracks what is actually free right now—linking straight to official model repos and provider consoles.
 
 | Feature | What You Get |
 | :--- | :--- |
@@ -35,7 +30,7 @@ Finding genuinely free AI compute and downloadable weights shouldn\x27t mean dig
 
 ---
 
-## 🔍 What\x27s Inside the Directory?
+## 🔍 What's Inside the Directory?
 
 ### 1. Downloadable Open-Source Models
 Filter models by modality, quantization format, and license:
@@ -62,12 +57,6 @@ Compare free developer tiers at a glance without reading fine print:
 
 **Built for developers, researchers, and tinkerers building with open AI.**
 
-**[👉 Launch OpenModelHub]({site})**
+**[👉 Launch OpenModelHub](https://faid-ai.vercel.app)**
 
 </div>
-"""
-
-with open("README.md", "w", encoding="utf-8") as f:
-    f.write(readme)
-print("README.md updated successfully!")
-'
